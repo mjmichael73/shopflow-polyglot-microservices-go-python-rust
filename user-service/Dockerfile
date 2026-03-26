@@ -6,11 +6,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY user-service/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY proto/ /app/proto_src/
-RUN python -m grpc_tools.protoc \
+RUN mkdir -p /app/proto_gen && python -m grpc_tools.protoc \
     -I /app/proto_src \
     --python_out=/app/proto_gen \
     --grpc_python_out=/app/proto_gen \
@@ -18,8 +18,9 @@ RUN python -m grpc_tools.protoc \
     /app/proto_src/user.proto /app/proto_src/inventory.proto \
     && touch /app/proto_gen/__init__.py
 
-COPY . .
-RUN cp /app/proto_gen/*.py /app/app/proto/ 2>/dev/null || true
+COPY user-service/ .
+RUN mkdir -p /app/app/proto && cp /app/proto_gen/*.py /app/app/proto/ 2>/dev/null; \
+    touch /app/app/proto/__init__.py
 
 EXPOSE 8001 50051
 

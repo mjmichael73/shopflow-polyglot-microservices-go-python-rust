@@ -5,18 +5,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY Cargo.toml Cargo.lock* ./
-COPY build.rs ./
-COPY src/ ./src/
-COPY ../proto/ /app/proto/
 
-RUN mkdir -p src/proto
+COPY inventory-service/Cargo.toml inventory-service/Cargo.lock* ./
+COPY inventory-service/build.rs ./
+COPY proto/ /app/proto/
+
+RUN mkdir -p src/proto && echo 'fn main() {}' > src/main.rs && cargo build --release 2>/dev/null || true
+
+COPY inventory-service/src/ ./src/
+
 RUN cargo build --release
 
 FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates libssl3 \
+    ca-certificates libssl3 wget \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
