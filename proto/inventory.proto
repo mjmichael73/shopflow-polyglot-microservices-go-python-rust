@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "github.com/shopflow/order-service/proto/inventorypb";
+
+service InventoryService {
+  rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+  rpc CheckStock(CheckStockRequest) returns (CheckStockResponse);
+  rpc UpdateStock(UpdateStockRequest) returns (UpdateStockResponse);
+}
+
+message GetProductRequest {
+  int32 product_id = 1;
+}
+
+message GetProductResponse {
+  int32 product_id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  int32 stock = 5;
+}
+
+message CheckStockRequest {
+  int32 product_id = 1;
+  int32 quantity = 2;
+}
+
+message CheckStockResponse {
+  bool available = 1;
+  int32 current_stock = 2;
+}
+
+message UpdateStockRequest {
+  int32 product_id = 1;
+  int32 quantity_change = 2;
+}
+
+message UpdateStockResponse {
+  bool success = 1;
+  int32 new_stock = 2;
+}
