@@ -1,0 +1,55 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: shopflow-routes
+  namespace: shopflow
+spec:
+  hosts:
+    - "shopflow.example.com"
+  gateways:
+    - shopflow-gateway
+  http:
+    - name: user-routes
+      match:
+        - uri:
+            prefix: /api/v1/users
+      route:
+        - destination:
+            host: user-service
+            port:
+              number: 8001
+      timeout: 30s
+      retries:
+        attempts: 3
+        perTryTimeout: 10s
+        retryOn: 5xx,reset,connect-failure
+
+    - name: order-routes
+      match:
+        - uri:
+            prefix: /api/v1/orders
+      route:
+        - destination:
+            host: order-service
+            port:
+              number: 8002
+      timeout: 30s
+      retries:
+        attempts: 3
+        perTryTimeout: 10s
+        retryOn: 5xx,reset,connect-failure
+
+    - name: inventory-routes
+      match:
+        - uri:
+            prefix: /api/v1/products
+      route:
+        - destination:
+            host: inventory-service
+            port:
+              number: 8003
+      timeout: 30s
+      retries:
+        attempts: 3
+        perTryTimeout: 10s
+        retryOn: 5xx,reset,connect-failure
